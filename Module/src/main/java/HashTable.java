@@ -87,11 +87,35 @@ public class HashTable<K, V> implements MyMap<K, V> {
     }
   }
 
+  // Uses a given key to remove a key-value pair from the table & returns the removed value
   @Override
-  public void removeItem(K key) {
-    // implement later
+  public V removeItem(K key) {
+    int index = Math.floorMod(key.hashCode(), table.length);
+    HashNode<K, V> currentNode = table[index];
+
+    if(!contains(key)){
+      throw new IllegalArgumentException("Key not in hash table");
+    }
+
+    V valueHolder = currentNode.value();
+
+    table[index] = removeFromChain(table[index], key);
+    size--;
+
+    return valueHolder;
+
   }
 
+  // Helper method for removeItem that remakes a chain w/o the removed item
+  public HashNode<K, V> removeFromChain(HashNode<K, V> currentNode, K key){
+    if(currentNode.key().equals(key)){
+      return currentNode.rest();
+    }
+
+    return new HashNode<>(currentNode.key(), currentNode.value(), removeFromChain(currentNode.rest(), key));
+  }
+
+  // Returns true/false if table contains a value at a given key
   @Override
   public boolean contains(K key) {
     int index = Math.floorMod(key.hashCode(), table.length);
@@ -106,15 +130,24 @@ public class HashTable<K, V> implements MyMap<K, V> {
     return false;
   }
 
+  // Returns the # of values of the table
   @Override
   public int size() {
     return size;
   }
 
+  // Returns all of the values of the table in one linked list
   @Override
   public HashNode<K, V> entries() {
-    // implement later
-    return null;
+    HashNode<K, V> allValues = null;
+    for(int i = 0; i < table.length; i++){
+      HashNode<K, V> currentNode = table[i];
+      while(currentNode != null){
+        allValues = new HashNode<>(currentNode.key(), currentNode.value(), allValues);
+        currentNode = currentNode.rest();
+      }
+    }
+    return allValues;
   }
 
 }
