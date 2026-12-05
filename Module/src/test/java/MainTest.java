@@ -9,4 +9,12 @@ class MainTest {
         assertEquals(45, Main.addSix(39));
     }
 
+    // Test Table
+//    HashTable<Integer, String>[] table = new HashTable<>
+
+    @Test
+    void testGetItem(){
+//        assertEquals()
+    }
+
 }
